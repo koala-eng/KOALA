@@ -1,0 +1,220 @@
+Il<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>KOALA</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #4facfe, #00f2fe);
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+    overflow-x: hidden;
+  }
+  .card {
+    background: rgba(0,0,0,.25);
+    border-radius: 20px;
+    padding: 25px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 15px 25px rgba(0,0,0,.2);
+    position: relative;
+    z-index: 1;
+  }
+  h1 { font-size: 26px; margin-bottom: 12px; }
+  h2 { font-size: 22px; margin-top: 0; margin-bottom: 15px; }
+  input, select, button {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    width: 90%;
+    font-size: 16px;
+  }
+  button {
+    background: #ffd54f;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  video {
+    margin-top: 15px;
+    max-width: 100%;
+    border-radius: 15px;
+    display: none;
+  }
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+  <h1>🎉 KOALA 🎉</h1>
+
+  <!-- 1. Entrer le nom -->
+  <input id="name" placeholder="Entre le nom">
+
+  <!-- 2. Choisir l'événement avec options directement en HTML -->
+  <select id="type">
+    <option value="">-- Choisir l’événement --</option>
+    <option value="Anniversaire">Anniversaire</option>
+    <option value="Vendredi">Vendredi</option>
+    <option value="Noël">Noël</option>
+    <option value="Nouvel An">Nouvel An</option>
+    <option value="Nouveau bonheur">Nouveau bonheur</option>
+    <option value="Tabaski">Tabaski</option>
+    <option value="Souhaits">Souhaits</option>
+  </select>
+
+  <!-- 3. Choisir un son -->
+  <select id="audioSelect">
+    <option value="">-- Choisis un son --</option>
+    <option value="monson1.mp3">Son 1</option>
+    <option value="monson2.mp3">Son 2</option>
+    <option value="monson3.mp3">Son 3</option>
+    <option value="monson4.mp3">Son 4</option>
+    <option value="monson5.mp3">Son 5</option>
+    <option value="monson6.mp3">Son 6</option>
+    <option value="monson7.mp3">Son 7</option>
+    <option value="monson8.mp3">Son 8</option>
+    <option value="monson9.mp3">Son 9</option>
+    <option value="monson10.mp3">Son 10</option>
+  </select>
+
+  <!-- 4. Choisir un fichier vidéo -->
+  <input type="file" id="videoInput" accept="video/*">
+
+  <!-- 5. Bouton Afficher -->
+  <button onclick="showMessage()">Afficher</button>
+
+  <h2 id="message"></h2>
+
+  <audio id="audio"></audio>
+  <video id="video" controls></video>
+</div>
+
+<script>
+// Fonction principale
+function showMessage() {
+    const name = document.getElementById("name").value.trim();
+    const type = document.getElementById("type").value;
+    const msg = document.getElementById("message");
+    const audio = document.getElementById("audio");
+    const video = document.getElementById("video");
+    const videoInput = document.getElementById("videoInput").files[0];
+    const audioSelect = document.getElementById("audioSelect").value;
+
+    if(!type){
+        alert("Veuillez choisir un événement !");
+        return;
+    }
+
+    msg.textContent = type + (name ? ", " + name : "") + " !";
+
+    // Lecture audio
+    if(audioSelect){
+        audio.src = audioSelect;
+        audio.currentTime = 0;
+        audio.play().catch(()=>{});
+    }
+
+    // Lecture vidéo
+    if(videoInput){
+        const url = URL.createObjectURL(videoInput);
+        video.src = url;
+        video.style.display = "block";
+        video.currentTime = 0;
+        video.play().catch(()=>{});
+    } else {
+        video.style.display = "none";
+    }
+
+    // Confettis pour les événements joyeux
+    const joyfulTypes = [
+      "Anniversaire",
+      "Vendredi",
+      "Noël",
+      "Nouvel An",
+      "Nouveau bonheur",
+      "Tabaski",
+      "Souhaits"
+    ];
+
+    if(joyfulTypes.includes(type)){
+        startConfetti();
+    } else {
+        stopConfetti();
+    }
+}
+
+// === Confettis ===
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confettis = [];
+let confettiInterval = null;
+
+function initConfetti() {
+    confettis = [];
+    for(let i=0;i<150;i++){
+        confettis.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height - canvas.height,
+            r: Math.random()*6+4,
+            d: Math.random()*150+50,
+            color: hsl(${Math.random()*360}, 100%, 50%),
+            tilt: Math.random()*10-10,
+            tiltAngleIncrement: Math.random()*0.07+0.05,
+            tiltAngle: 0
+        });
+    }
+}
+
+function drawConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confettis.forEach(c=>{
+        ctx.beginPath();
+        ctx.lineWidth = c.r/2;
+        ctx.strokeStyle = c.color;
+        ctx.moveTo(c.x + c.tilt + c.r/4, c.y);
+        ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r/2);
+        ctx.stroke();
+        c.tiltAngle += c.tiltAngleIncrement;
+        c.y += (Math.cos(c.d)+1+c.r/2)/2;
+        c.tilt = Math.sin(c.tiltAngle)*12;
+        if(c.y>canvas.height) c.y = -10;
+    });
+}
+
+function startConfetti(){
+    initConfetti();
+    if(confettiInterval) clearInterval(confettiInterval);
+    confettiInterval = setInterval(drawConfetti, 20);
+}
+
+function stopConfetti(){
+    if(confettiInterval){
+        clearInterval(confettiInterval);
+        confettiInterval = null;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+}
+
+window.addEventListener('resize', ()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
